@@ -27,6 +27,7 @@
       <a href="#precios" class="nav__link">Precios</a>
       <a href="#cortes" class="nav__link">Cortes</a>
       <a href="#contacto" class="nav__link">Contacto</a>
+      <a href="#transferencias" class="nav__link">Transferencias</a>
     </nav>
 
     <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
@@ -180,6 +181,62 @@
       </div>
     </section>
 
+    <!-- ================= TRANSFERENCIAS ================= -->
+    <section class="section section--transfer" id="transferencias">
+
+      <header class="section__head">
+        <span class="section__tag">Pagos</span>
+        <h2 class="section__title">TRANSFERENCIAS</h2>
+        <p class="section__sub">Recuerda transferir el 50% para agendar la cita</p>
+      </header>
+
+      <div class="transfer-grid">
+        <div class="transfer-card">
+          <span class="transfer-card__label">Número de cuenta</span>
+          <span class="transfer-card__value" id="cuentaValue">4169160648121854</span>
+          <button class="btn-copy" data-copy-target="cuentaValue" aria-label="Copiar número de cuenta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+
+        <div class="transfer-card">
+          <span class="transfer-card__label">Banco</span>
+          <span class="transfer-card__value" id="bancoValue">BanCoppel</span>
+          <button class="btn-copy" data-copy-target="bancoValue" aria-label="Copiar banco">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+
+        <div class="transfer-card">
+          <span class="transfer-card__label">Titular</span>
+          <span class="transfer-card__value" id="titularValue">Flow Malandro</span>
+          <button class="btn-copy" data-copy-target="titularValue" aria-label="Copiar titular">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+
+        <div class="transfer-card">
+          <span class="transfer-card__label">Concepto</span>
+          <span class="transfer-card__value" id="conceptoValue">Nombre + Día de cita</span>
+          <button class="btn-copy" data-copy-target="conceptoValue" aria-label="Copiar concepto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="transfer-anticipo">
+        <p class="transfer-anticipo__text">Anticipo a transferir: <strong id="anticipoTransfer">$60 MXN</strong></p>
+      </div>
+
+      <div class="center">
+        <button class="btn btn--red open-modal">Agendar mi cita</button>
+      </div>
+    </section>
+
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -236,10 +293,38 @@
         <div class="aviso">
           <p class="aviso__head">⚠️ Recuerda transferir el <b>50%</b> para agendar la cita</p>
           <ul class="aviso__list">
-            <li><span>Número de cuenta</span><strong>4169160648121854</strong></li>
-            <li><span>Banco</span><strong>BanCoppel</strong></li>
-            <li><span>Titular</span><strong>Flow Malandro</strong></li>
-            <li><span>Concepto</span><strong>Nombre + Día de cita</strong></li>
+            <li>
+              <span>Número de cuenta</span>
+              <strong>4169160648121854</strong>
+              <button type="button" class="btn-copy btn-copy--small" data-copy-target="avisoCuenta" aria-label="Copiar número de cuenta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+              </button>
+              <span id="avisoCuenta" hidden>4169160648121854</span>
+            </li>
+            <li>
+              <span>Banco</span>
+              <strong>BanCoppel</strong>
+              <button type="button" class="btn-copy btn-copy--small" data-copy-target="avisoBanco" aria-label="Copiar banco">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+              </button>
+              <span id="avisoBanco" hidden>BanCoppel</span>
+            </li>
+            <li>
+              <span>Titular</span>
+              <strong>Flow Malandro</strong>
+              <button type="button" class="btn-copy btn-copy--small" data-copy-target="avisoTitular" aria-label="Copiar titular">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+              </button>
+              <span id="avisoTitular" hidden>Flow Malandro</span>
+            </li>
+            <li>
+              <span>Concepto</span>
+              <strong>Nombre + Día de cita</strong>
+              <button type="button" class="btn-copy btn-copy--small" data-copy-target="avisoConcepto" aria-label="Copiar concepto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+              </button>
+              <span id="avisoConcepto" hidden>Nombre + Día de cita</span>
+            </li>
           </ul>
           <p class="aviso__monto">Anticipo a transferir: <strong id="anticipo">$60 MXN</strong></p>
         </div>
@@ -251,6 +336,13 @@
         <p class="modal__note">Al enviar, se abrirá WhatsApp con tus datos listos para mandar.</p>
       </form>
     </div>
+  </div>
+
+  <!-- ================= VISOR DE IMÁGENES (LIGHTBOX) ================= -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <button class="lightbox__close" data-lightbox-close aria-label="Cerrar imagen">&times;</button>
+    <img class="lightbox__img" id="lightboxImg" src="" alt="Corte ampliado" />
   </div>
 
   <script src="script.js"></script>

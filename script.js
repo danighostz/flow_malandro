@@ -22,6 +22,10 @@
   const anticipoEl  = document.getElementById('anticipo');
   const header      = document.getElementById('header');
 
+  /* Lightbox */
+  const lightbox      = document.getElementById('lightbox');
+  const lightboxImg   = document.getElementById('lightboxImg');
+
   /* =========================================================
      MENÚ HAMBURGUESA
      ========================================================= */
@@ -100,8 +104,48 @@
     });
   }
 
+  /* =========================================================
+     LIGHTBOX (AMPLIAR IMÁGENES DE CORTES)
+     ========================================================= */
+  function abrirLightbox(src, alt) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || 'Corte ampliado';
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+  }
+
+  function cerrarLightbox() {
+    if (!lightbox || !lightboxImg) return;
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    lightboxImg.src = '';
+    document.body.classList.remove('lock');
+  }
+
+  /* Selecciona imágenes ampliables: galería de cortes + servicios */
+  const imagenesAmpliables = document.querySelectorAll(
+    '.gallery .card__img img, .cards .card__img img'
+  );
+
+  imagenesAmpliables.forEach(function (img) {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function () {
+      abrirLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+    });
+  });
+
+  if (lightbox) {
+    lightbox.querySelectorAll('[data-lightbox-close]').forEach(function (el) {
+      el.addEventListener('click', cerrarLightbox);
+    });
+  }
+
+  /* Cierre global con ESC */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (lightbox && lightbox.classList.contains('open')) cerrarLightbox();
       if (modal && modal.classList.contains('open')) cerrarModal();
       if (nav && nav.classList.contains('open')) cerrarMenu();
     }
@@ -122,6 +166,75 @@
     selectCorte.addEventListener('change', actualizarAnticipo);
     actualizarAnticipo();
   }
+
+  /* =========================================================
+     BOTONES DE COPIAR (TRANSFERENCIAS)
+     ========================================================= */
+  function copiarTexto(texto, btn) {
+    function feedback(ok) {
+      if (!btn) return;
+      btn.classList.add(ok ? 'copied' : 'copy-error');
+      const label = btn.querySelector('span');
+      const original = label ? label.textContent : '';
+      if (label) label.textContent = ok ? '¡Copiado!' : 'Error';
+      setTimeout(function () {
+        btn.classList.remove('copied', 'copy-error');
+        if (label) label.textContent = original;
+      }, 1500);
+    }
+
+    /* Método moderno (requiere HTTPS o localhost) */
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(function () {
+        feedback(true);
+      }).catch(function () {
+        feedback(false);
+      });
+      return;
+    }
+
+    /* Fallback para HTTP o navegadores antiguos */
+    const textarea = document.createElement('textarea');
+    textarea.value = texto;
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(textarea);
+    feedback(ok);
+  }
+
+  document.querySelectorAll('.btn-copy').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const targetId = btn.getAttribute('data-copy-target');
+      const target = targetId ? document.getElementById(targetId) : null;
+
+      let texto = '';
+      if (target) {
+        texto = (target.textContent || '').trim();
+      } else {
+        /* Fallback: busca el .transfer-card más cercano */
+        const card = btn.closest('.transfer-card');
+        const valueEl = card ? card.querySelector('.transfer-card__value') : null;
+        if (valueEl) texto = (valueEl.textContent || '').trim();
+      }
+
+      if (!texto) return;
+      copiarTexto(texto, btn);
+    });
+  });
 
   /* =========================================================
      ENVÍO DEL FORMULARIO A WHATSAPP

@@ -2,13 +2,15 @@
    FLOW MALANDRO — Negro + Rojo Neón
    Secciones a pantalla completa, simétricas
    Banners como FONDO de cada sección
-   (Todo reducido ~5% para que se vea bien al 100% de zoom)
+   Imágenes completas en móvil y PC
+   Lightbox para ampliar cortes
+   Botones de copiar en transferencias
    ========================================================= */
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html{
-  font-size: 95%;          /* ← reduce 5% todo lo basado en rem */
+  font-size: 95%;
   scroll-behavior: smooth;
 }
 
@@ -23,8 +25,8 @@ html{
   --line:      rgba(255, 0, 51, .28);
   --glow:      0 0 12px rgba(255,0,51,.55), 0 0 34px rgba(255,0,51,.25);
   --glow-soft: 0 0 24px rgba(255,0,51,.22);
-  --radius:    17px;       /* 18 * 0.95 */
-  --header-h:  70px;       /* 74 * 0.95 */
+  --radius:    17px;
+  --header-h:  70px;
 }
 
 body{
@@ -368,8 +370,7 @@ button{ font-family: inherit; }
 #precios::before{ background-image: url('img/banner1.jpg'); }
 #cortes::before{ background-image: url('img/banner2.jpg'); }
 #contacto::before{ background-image: url('img/banner3.jpg'); }
-
-.banner{ display: none; }
+#transferencias::before{ background-image: url('img/banner3.jpg'); }
 
 .section__head{
   text-align: center;
@@ -481,7 +482,8 @@ button{ font-family: inherit; }
 }
 
 /* =========================================================
-   IMÁGENES DE TARJETAS
+   IMÁGENES DE TARJETAS (SERVICIOS)
+   Para que las imágenes 1080x1181 se vean COMPLETAS
    ========================================================= */
 .card__img{
   width: 100%;
@@ -490,19 +492,23 @@ button{ font-family: inherit; }
   overflow: hidden;
   background: #000;
   border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .card__img img{
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform .5s ease;
 }
 
-.card:hover .card__img img{ transform: scale(1.05); }
+.card:hover .card__img img{ transform: scale(1.03); }
 
 .card__img--tall{ aspect-ratio: 4 / 5; }
+.card__img--tall img{ object-fit: cover; }
 
 /* ---------------- CARDS DE PRECIOS ---------------- */
 .cards{
@@ -577,6 +583,10 @@ button{ font-family: inherit; }
   margin: 0 auto;
   position: relative;
   z-index: 1;
+}
+
+.gallery .card__img{
+  cursor: zoom-in;
 }
 
 /* ---------------- BOTONES ---------------- */
@@ -682,6 +692,160 @@ button{ font-family: inherit; }
   letter-spacing: .08em;
   color: #fff;
 }
+
+/* =========================================================
+   SECCIÓN TRANSFERENCIAS
+   ========================================================= */
+#transferencias{
+  justify-content: flex-start;
+  padding-top: calc(var(--header-h) + 8px);
+  gap: clamp(10px, 1.4vw, 15px);
+}
+
+#transferencias .section__head{ margin-top: 0; }
+
+.transfer-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 13px;
+  width: 100%;
+  max-width: 855px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.transfer-card{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 17px 13px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(17,17,20,.92), rgba(11,11,13,.95));
+  text-align: center;
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.transfer-card:hover{
+  transform: translateY(-4px);
+  border-color: var(--red);
+  box-shadow: var(--glow);
+}
+.transfer-card__label{
+  font-size: .68rem;
+  letter-spacing: .29em;
+  text-transform: uppercase;
+  color: var(--red-soft);
+  margin-top: 2px;
+}
+.transfer-card__value{
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.24rem;
+  letter-spacing: .08em;
+  color: #fff;
+  word-break: break-word;
+  padding: 2px 0;
+}
+
+/* Botones de copiar (sección y modal) */
+.btn-copy{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.4px solid var(--red);
+  background: rgba(255,0,51,.10);
+  color: #fff;
+  font-family: inherit;
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s, box-shadow .25s, border-color .25s, color .25s, transform .15s;
+  margin-top: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-copy svg{
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.btn-copy:hover{
+  background: rgba(255,0,51,.22);
+  box-shadow: var(--glow-soft);
+  transform: translateY(-1px);
+}
+.btn-copy:active{ transform: translateY(1px); }
+.btn-copy.copied{
+  background: linear-gradient(135deg, #25d366, #128c50);
+  border-color: #25d366;
+  color: #04120a;
+  box-shadow: 0 0 14px rgba(37,211,102,.7);
+}
+.btn-copy.copy-error{
+  background: #5a0010;
+  border-color: #ff4d6d;
+  color: #ffe0e6;
+}
+
+/* Variante pequeña (dentro del modal en la lista de aviso) */
+.btn-copy--small{
+  padding: 4px 7px;
+  font-size: 0;
+  letter-spacing: 0;
+  border-radius: 8px;
+  min-width: 30px;
+  min-height: 26px;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+.btn-copy--small svg{
+  width: 13px;
+  height: 13px;
+}
+.btn-copy--small span{ display: none; }
+
+/* Anticipo destacado en la sección */
+.transfer-anticipo{
+  width: 100%;
+  max-width: 532px;
+  margin: 4px auto 0;
+  padding: 13px 17px;
+  border-radius: 13px;
+  border: 1px dashed rgba(255,0,51,.55);
+  background: rgba(255,0,51,.08);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.transfer-anticipo__text{
+  margin: 0;
+  font-size: .9rem;
+  letter-spacing: .05em;
+  color: #ffd9e1;
+}
+.transfer-anticipo__text strong{
+  color: var(--red);
+  text-shadow: var(--glow-soft);
+  font-size: 1.15rem;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: .05em;
+}
+
+/* En el modal, alinear botón copiar dentro de la fila */
+.aviso__list li{
+  align-items: center;
+  flex-wrap: wrap;
+}
+.aviso__list li > span:first-child{ flex: 1 1 auto; }
+.aviso__list li > strong{ flex: 0 1 auto; }
 
 /* ---------------- FOOTER ---------------- */
 .footer{
@@ -890,7 +1054,8 @@ button{ font-family: inherit; }
 .aviso__list li{
   display: flex;
   justify-content: space-between;
-  gap: 11px;
+  align-items: center;
+  gap: 8px;
   padding-bottom: 5px;
   border-bottom: 1px solid rgba(255,255,255,.07);
   font-size: .82rem;
@@ -917,6 +1082,73 @@ button{ font-family: inherit; }
   font-size: .7rem;
   letter-spacing: .08em;
   color: #6e6e78;
+}
+
+/* =========================================================
+   LIGHTBOX (VISOR DE IMÁGENES AMPLIADAS)
+   ========================================================= */
+.lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 19px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+.lightbox.open{ visibility: visible; opacity: 1; }
+
+.lightbox__backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: zoom-out;
+}
+
+.lightbox__img{
+  position: relative;
+  z-index: 2;
+  max-width: min(95vw, 1200px);
+  max-height: 90svh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  box-shadow: var(--glow), 0 25px 76px rgba(0,0,0,.9);
+  transform: scale(.95);
+  transition: transform .3s ease;
+  cursor: default;
+}
+.lightbox.open .lightbox__img{ transform: scale(1); }
+
+.lightbox__close{
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--red);
+  background: rgba(5,5,5,.85);
+  color: var(--red);
+  font-size: 1.62rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .25s, box-shadow .25s, transform .25s;
+  box-shadow: var(--glow-soft);
+}
+.lightbox__close:hover{
+  background: rgba(255,0,51,.20);
+  box-shadow: var(--glow);
+  transform: rotate(90deg);
 }
 
 /* =========================================================
@@ -1007,7 +1239,7 @@ button{ font-family: inherit; }
     max-width: 323px;
   }
   #precios .card{ padding: 9px; }
-  #precios .card__img{ aspect-ratio: 16 / 9; border-radius: 11px; }
+  #precios .card__img{ aspect-ratio: 4 / 5; border-radius: 11px; }
   #precios .card__body{ padding: 10px 6px 6px; gap: 6px; }
   #precios .card__title{ font-size: 1.19rem; }
   #precios .card__price{ font-size: 1.62rem; }
@@ -1022,7 +1254,7 @@ button{ font-family: inherit; }
     max-width: 323px;
   }
   .card{ padding: 10px; }
-  .card__img{ aspect-ratio: 16 / 9; border-radius: 11px; }
+  .card__img{ aspect-ratio: 4 / 5; border-radius: 11px; }
   .card__body{ padding: 10px 6px 6px; gap: 6px; }
   .card__title{ font-size: 1.24rem; }
   .card__price{ font-size: 1.66rem; }
@@ -1045,6 +1277,28 @@ button{ font-family: inherit; }
   .contact-card__label{ font-size: .61rem; letter-spacing: .23em; margin-top: 3px; }
   .contact-card__value{ font-size: 1rem; }
 
+  /* Transferencias en móvil */
+  #transferencias{
+    justify-content: flex-start;
+    padding-top: calc(var(--header-h) + 8px);
+    gap: 8px;
+  }
+  .transfer-grid{
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: 323px;
+  }
+  .transfer-card{ padding: 13px 11px; gap: 6px; }
+  .transfer-card__label{ font-size: .61rem; letter-spacing: .23em; }
+  .transfer-card__value{ font-size: 1.08rem; }
+  .btn-copy{ font-size: .63rem; padding: 6px 11px; }
+  .btn-copy svg{ width: 12px; height: 12px; }
+  .btn-copy--small{ padding: 3px 6px; min-width: 26px; min-height: 24px; }
+  .btn-copy--small svg{ width: 11px; height: 11px; }
+  .transfer-anticipo{ padding: 11px 13px; }
+  .transfer-anticipo__text{ font-size: .8rem; }
+  .transfer-anticipo__text strong{ font-size: 1rem; }
+
   .btn{ padding: 10px 23px; font-size: .74rem; letter-spacing: .13em; }
   .center{ margin-top: 4px; }
 
@@ -1060,9 +1314,14 @@ button{ font-family: inherit; }
   .field select{ padding: 10px 11px; font-size: .86rem; }
   .aviso{ margin: 11px 0; padding: 11px; }
   .aviso__head{ font-size: .74rem; }
-  .aviso__list li{ font-size: .74rem; padding-bottom: 4px; }
+  .aviso__list li{ font-size: .74rem; padding-bottom: 4px; gap: 6px; }
   .aviso__monto{ font-size: .78rem; }
   .aviso__monto strong{ font-size: .95rem; }
+
+  /* Lightbox en móvil */
+  .lightbox{ padding: 11px; }
+  .lightbox__img{ max-width: 98vw; max-height: 85svh; border-radius: 11px; }
+  .lightbox__close{ width: 40px; height: 40px; top: 11px; right: 11px; font-size: 1.5rem; }
 }
 
 /* --- CELULARES MUY ANGOSTOS --- */
@@ -1093,7 +1352,7 @@ button{ font-family: inherit; }
   }
   #precios .section__tag{ margin-top: 0; }
   #precios .cards{ gap: 13px; }
-  #precios .card__img{ aspect-ratio: 16 / 9; }
+  #precios .card__img{ aspect-ratio: 16 / 10; }
   #precios .card__title{ font-size: 1.33rem; }
   #precios .card__price{ font-size: 1.81rem; }
 }
