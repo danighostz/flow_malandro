@@ -18,6 +18,7 @@
   const form        = document.getElementById('formCita');
   const inputNombre = document.getElementById('nombre');
   const selectCorte = document.getElementById('corte');
+  const inputDia    = document.getElementById('dia');
   const selectHora  = document.getElementById('hora');
   const anticipoEl  = document.getElementById('anticipo');
   const header      = document.getElementById('header');
@@ -25,6 +26,52 @@
   /* Lightbox */
   const lightbox      = document.getElementById('lightbox');
   const lightboxImg   = document.getElementById('lightboxImg');
+
+  /* =========================================================
+     FECHA MÍNIMA DEL CALENDARIO (HOY)
+     ========================================================= */
+  function hoyISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  if (inputDia) {
+    inputDia.min = hoyISO();
+  }
+
+  /* Formatea una fecha ISO (YYYY-MM-DD) a texto legible en español */
+  function formatearFecha(iso) {
+    if (!iso) return '';
+    const partes = iso.split('-');
+    if (partes.length !== 3) return iso;
+    const fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+                   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    return dias[fecha.getDay()] + ' ' + fecha.getDate() + ' de ' + meses[fecha.getMonth()] + ' de ' + fecha.getFullYear();
+  }
+
+  /* =========================================================
+     ABRIR EL SELECTOR DE FECHA (DATE PICKER) DE FORMA FIABLE
+     ========================================================= */
+  function abrirDatePicker() {
+    if (!inputDia) return;
+    // Método moderno: showPicker() (Chrome/Edge/Opera)
+    if (typeof inputDia.showPicker === 'function') {
+      try {
+        inputDia.showPicker();
+        return;
+      } catch (err) {
+        /* Si falla (ej. por falta de gesto de usuario), hacemos fallback */
+      }
+    }
+    // Fallback: focus + click (iOS/Safari y navegadores antiguos)
+    inputDia.focus();
+    inputDia.click();
+  }
 
   /* =========================================================
      MENÚ HAMBURGUESA
@@ -78,9 +125,15 @@
     document.body.classList.add('lock');
     cerrarMenu();
 
-    setTimeout(function () {
-      if (inputNombre) inputNombre.focus();
-    }, 320);
+    // NO hacemos focus() automático en el nombre: en móvil el teclado
+    // tapa el date picker y puede impedir que se abra.
+    // Solo hacemos focus en el nombre si NO es un dispositivo táctil.
+    const esTactil = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (!esTactil && inputNombre) {
+      setTimeout(function () {
+        inputNombre.focus();
+      }, 320);
+    }
   }
 
   function cerrarModal() {
@@ -168,6 +221,40 @@
   }
 
   /* =========================================================
+     DATE PICKER: abrir al hacer click/tap en el campo de fecha
+     ========================================================= */
+  if (inputDia) {
+    // Al hacer click en el input (incluye tap en móvil)
+    inputDia.addEventListener('click', function () {
+      abrirDatePicker();
+    });
+
+    // Al enfocar con teclado (Tab) también abrimos el picker
+    inputDia.addEventListener('focus', function (e) {
+      // Evitar bucle: solo si el foco vino de teclado, no de click
+      if (e.detail === 0) {
+        abrirDatePicker();
+      }
+    });
+
+    // Validación: no permitir fechas anteriores a hoy
+    inputDia.addEventListener('change', function () {
+      if (inputDia.value && inputDia.value < hoyISO()) {
+        inputDia.setCustomValidity('La fecha no puede ser anterior a hoy.');
+        inputDia.reportValidity();
+        inputDia.value = '';
+      } else {
+        inputDia.setCustomValidity('');
+      }
+    });
+
+    // También limpiamos el mensaje al escribir
+    inputDia.addEventListener('input', function () {
+      inputDia.setCustomValidity('');
+    });
+  }
+
+  /* =========================================================
      BOTONES DE COPIAR (TRANSFERENCIAS)
      ========================================================= */
   function copiarTexto(texto, btn) {
@@ -245,6 +332,7 @@
 
       const nombre = (inputNombre && inputNombre.value || '').trim();
       const corte  = selectCorte ? selectCorte.value : 'Corte Normal';
+      const dia    = inputDia ? inputDia.value : '';
       const hora   = selectHora ? selectHora.value : '';
       const precio = PRECIOS[corte] || 0;
       const anticipo = Math.round(precio / 2);
@@ -253,6 +341,23 @@
       if (!nombre) {
         alert('Por favor escribe tu nombre.');
         if (inputNombre) inputNombre.focus();
+        return;
+      }
+      if (!dia) {
+        alert('Por favor selecciona el día de tu cita.');
+        if (inputDia) {
+          abrirDatePicker();
+          inputDia.focus();
+        }
+        return;
+      }
+      if (dia < hoyISO()) {
+        alert('La fecha de la cita no puede ser anterior a hoy.');
+        if (inputDia) {
+          inputDia.value = '';
+          abrirDatePicker();
+          inputDia.focus();
+        }
         return;
       }
       if (!hora) {
@@ -269,6 +374,7 @@
         '✂️ Tipo de corte: ' + corte + '\n' +
         '💵 Precio: $' + precio + ' MXN\n' +
         '💳 Anticipo (50%): $' + anticipo + ' MXN\n' +
+        '📅 Día de la cita: ' + formatearFecha(dia) + '\n' +
         '⏰ Hora de la cita: ' + hora + '\n' +
         '📍 Sucursal: Colonia La Frontera, Aguacatillo\n\n' +
         '📎 Adjunto mi comprobante de transferencia.\n' +
@@ -281,20 +387,33 @@
       setTimeout(function () {
         cerrarModal();
         form.reset();
+        if (inputDia) {
+          inputDia.min = hoyISO();
+          inputDia.value = '';
+          inputDia.setCustomValidity('');
+        }
+        if (selectHora) selectHora.selectedIndex = 0;
         actualizarAnticipo();
       }, 400);
     });
   }
 
   /* =========================================================
-     HEADER CON SOMBRA AL HACER SCROLL
+     HEADER CON SOMBRA AL HACER SCROLL (optimizado con rAF)
      ========================================================= */
   if (header) {
+    let ticking = false;
     window.addEventListener('scroll', function () {
-      if (window.scrollY > 30) {
-        header.style.boxShadow = '0 8px 40px rgba(0,0,0,.9), 0 0 26px rgba(255,0,51,.22)';
-      } else {
-        header.style.boxShadow = '0 6px 30px rgba(0,0,0,.7)';
+      if (!ticking) {
+        window.requestAnimationFrame(function () {
+          if (window.scrollY > 30) {
+            header.style.boxShadow = '0 8px 40px rgba(0,0,0,.9), 0 0 26px rgba(255,0,51,.22)';
+          } else {
+            header.style.boxShadow = '0 6px 30px rgba(0,0,0,.7)';
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     }, { passive: true });
   }

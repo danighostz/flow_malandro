@@ -12,6 +12,7 @@
 html{
   font-size: 95%;
   scroll-behavior: smooth;
+  scroll-padding-top: 70px;
 }
 
 :root{
@@ -66,6 +67,7 @@ button{ font-family: inherit; }
   border-bottom: 1px solid var(--line);
   box-shadow: 0 6px 29px rgba(0,0,0,.7);
   z-index: 100;
+  transition: box-shadow .3s ease;
 }
 
 .header__brand{
@@ -308,7 +310,7 @@ button{ font-family: inherit; }
   font-size: .78rem;
   letter-spacing: .14em;
   text-transform: uppercase;
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease, color .25s ease;
 }
 .social svg{
   width: 19px;
@@ -1156,6 +1158,8 @@ button{ font-family: inherit; }
    ========================================================= */
 
 @media (max-width: 860px){
+  html{ scroll-padding-top: 61px; }
+
   .hamburger{ display: flex; }
 
   .nav{
@@ -1248,6 +1252,7 @@ button{ font-family: inherit; }
   #precios .center{ margin-top: 4px; }
   #precios .center .btn{ padding: 10px 23px; font-size: .76rem; }
 
+  /* Tarjetas genéricas (sin #precios) para otras secciones */
   .cards{
     grid-template-columns: 1fr;
     gap: 10px;
